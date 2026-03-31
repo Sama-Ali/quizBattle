@@ -1,9 +1,11 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import type { Cell, GamePhase, TeamColor } from "../types/game";
 import { DEFAULT_QUESTIONS } from "../data/questions";
 import GameBoard from "../components/GameBoard";
 import Sidebar from "../components/Sidebar";
 import { useSound } from "../hooks/useSound";
+
+const STORAGE_KEY = "lwwn-msarak-v1";
 
 function buildCells(): Cell[] {
   return Array.from({ length: 25 }, (_, i) => ({
@@ -22,19 +24,77 @@ function buildQuestionMap(): number[] {
   return indices;
 }
 
+interface SavedState {
+  cells: { id: number; owner: string }[];
+  currentTeam: "blue" | "green";
+  phase: GamePhase;
+  selectedCellId: number | null;
+  timerDuration: number;
+  muted: boolean;
+  blueName: string;
+  greenName: string;
+  questionMap: number[];
+}
+
+function loadSaved(): SavedState | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function hydrateCells(saved: { id: number; owner: string }[]): Cell[] {
+  return saved.map((c) => ({ id: c.id, owner: c.owner as TeamColor, isAnimating: false }));
+}
+
 export default function GamePage() {
-  const [cells, setCells] = useState<Cell[]>(buildCells);
-  const [currentTeam, setCurrentTeam] = useState<"blue" | "green">("blue");
-  const [phase, setPhase] = useState<GamePhase>("idle");
-  const [selectedCellId, setSelectedCellId] = useState<number | null>(null);
-  const [timerDuration, setTimerDuration] = useState(30);
+  const saved = loadSaved();
+
+  const [cells, setCells] = useState<Cell[]>(() =>
+    saved?.cells ? hydrateCells(saved.cells) : buildCells()
+  );
+  const [currentTeam, setCurrentTeam] = useState<"blue" | "green">(
+    saved?.currentTeam ?? "blue"
+  );
+  // If the timer was actively running when they left, revert to question_hidden
+  // so they can restart it cleanly. All other phases restore as-is.
+  const [phase, setPhase] = useState<GamePhase>(() => {
+    if (saved?.phase === "question_shown") return "question_hidden";
+    return saved?.phase ?? "idle";
+  });
+  const [selectedCellId, setSelectedCellId] = useState<number | null>(
+    saved?.selectedCellId ?? null
+  );
+  const [timerDuration, setTimerDuration] = useState(saved?.timerDuration ?? 30);
   const [timerKey, setTimerKey] = useState(0);
-  const [muted, setMuted] = useState(false);
-  const [blueName, setBlueName] = useState("الفريق الأزرق");
-  const [greenName, setGreenName] = useState("الفريق الأخضر");
-  const [questionMap, setQuestionMap] = useState<number[]>(buildQuestionMap);
+  const [muted, setMuted] = useState(saved?.muted ?? false);
+  const [blueName, setBlueName] = useState(saved?.blueName ?? "الفريق الأزرق");
+  const [greenName, setGreenName] = useState(saved?.greenName ?? "الفريق الأخضر");
+  const [questionMap, setQuestionMap] = useState<number[]>(
+    saved?.questionMap ?? buildQuestionMap()
+  );
 
   const { playCorrect, playWrong, playTimerEnd, playSelect } = useSound(muted);
+
+  // Persist state to localStorage on every meaningful change
+  useEffect(() => {
+    const state: SavedState = {
+      cells: cells.map((c) => ({ id: c.id, owner: c.owner })),
+      currentTeam,
+      phase,
+      selectedCellId,
+      timerDuration,
+      muted,
+      blueName,
+      greenName,
+      questionMap,
+    };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {}
+  }, [cells, currentTeam, phase, selectedCellId, timerDuration, muted, blueName, greenName, questionMap]);
 
   const blueScore = cells.filter((c) => c.owner === "blue").length;
   const greenScore = cells.filter((c) => c.owner === "green").length;
