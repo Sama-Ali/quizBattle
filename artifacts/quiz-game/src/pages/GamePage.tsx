@@ -119,20 +119,6 @@ export default function GamePage() {
             currentTeam={currentTeam}
           />
 
-          <div className="flex items-center justify-center gap-6 mt-4 text-sm text-gray-500">
-            <span className="flex items-center gap-1.5">
-              <span className="w-4 h-4 rounded bg-blue-600 inline-block" />
-              الفريق الأزرق
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-4 h-4 rounded bg-green-600 inline-block" />
-              الفريق الأخضر
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-4 h-4 rounded bg-white border border-gray-300 inline-block" />
-              غير محدد
-            </span>
-          </div>
         </div>
       </div>
     </div>
