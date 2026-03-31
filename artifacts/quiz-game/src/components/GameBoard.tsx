@@ -28,9 +28,9 @@ export default function GameBoard({
 
   return (
     <div
-      className="relative flex flex-col items-center justify-center rounded-3xl p-6 shadow-2xl overflow-hidden"
+      className="relative w-full flex flex-col items-center justify-center rounded-3xl p-6 shadow-2xl overflow-hidden"
       style={{
-        height: "100%",
+        height: "420px",
         background:
           "conic-gradient(from 0deg at 50% 50%, #2563eb 0deg 60deg, #16a34a 60deg 120deg, #2563eb 120deg 240deg, #16a34a 240deg 300deg, #2563eb 300deg 360deg)",
       }}

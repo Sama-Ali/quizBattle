@@ -110,8 +110,8 @@ export default function GamePage() {
           />
         </div>
 
-        {/* Board — fills all remaining space */}
-        <div className="flex-1 min-w-0 min-h-0">
+        {/* Board — fills remaining width, centers the board vertically */}
+        <div className="flex-1 min-w-0 flex items-center">
           <GameBoard
             cells={cells}
             selectedCellId={selectedCellId}
