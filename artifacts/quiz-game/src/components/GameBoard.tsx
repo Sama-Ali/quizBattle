@@ -44,8 +44,8 @@ export default function GameBoard({
         }}
       />
 
-      {/* Hex rows */}
-      <div className="flex flex-col gap-0 items-center" style={{ gap: "-8px" }}>
+      {/* Hex rows — relative + z-index keeps cells above the dark overlay */}
+      <div className="relative z-10 flex flex-col gap-0 items-center" style={{ gap: "-8px" }}>
         {ROWS.map((row, rowIdx) => {
           const isOffsetRow = rowIdx % 2 === 1;
           return (
