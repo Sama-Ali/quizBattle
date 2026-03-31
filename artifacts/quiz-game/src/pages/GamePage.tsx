@@ -57,14 +57,14 @@ export default function GamePage() {
   const handleColorCell = useCallback(
     (color: TeamColor) => {
       if (selectedCellId === null) return;
-      if (color !== "white") {
-        playCorrect();
-        setCells((prev) =>
-          prev.map((c) => (c.id === selectedCellId ? { ...c, owner: color } : c))
-        );
-      } else {
+      if (color === "white") {
         playWrong();
+      } else {
+        playCorrect();
       }
+      setCells((prev) =>
+        prev.map((c) => (c.id === selectedCellId ? { ...c, owner: color } : c))
+      );
       setCurrentTeam((prev) => (prev === "blue" ? "green" : "blue"));
       setSelectedCellId(null);
       setPhase("idle");
