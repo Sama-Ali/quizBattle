@@ -105,7 +105,7 @@ export default function Sidebar({
         {phase === "question_hidden" && question && (
           <>
             <div className="min-h-[64px] rounded-xl bg-indigo-50 border border-indigo-100 p-3 flex items-center justify-center">
-              <p className="text-indigo-400 text-sm text-center">السؤال #{question.id} — جاهز</p>
+              <p className="text-indigo-400 text-sm text-center">السؤال #{question.id}</p>
             </div>
             <button
               onClick={onShowQuestion}
