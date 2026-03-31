@@ -66,7 +66,7 @@ export default function Cell({ cell, isSelected, onClick, disabled }: CellProps)
         }}
       >
         <span
-          className="font-bold text-lg select-none"
+          className="font-bold text-2xl select-none"
           style={{ color: colors.text }}
         >
           {cell.id}

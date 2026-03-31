@@ -121,7 +121,7 @@ export default function Sidebar({
           <>
             {/* Question text */}
             <div
-              className="rounded-xl bg-gray-50 border border-gray-100 p-3 text-sm font-bold text-gray-800 leading-relaxed text-center"
+              className="rounded-xl bg-gray-50 border border-gray-100 p-3 text-base font-bold text-gray-800 leading-relaxed text-center"
               dir="rtl"
             >
               {question.text}
