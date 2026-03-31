@@ -158,7 +158,7 @@ export default function GamePage() {
     >
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap');`}</style>
 
-      <h1 className="text-3xl font-black text-slate-800">لوّن مسارك</h1>
+      <h1 className="text-5xl font-black text-slate-800">لوّن مسارك</h1>
 
       <div className="flex flex-row-reverse items-stretch gap-6 w-full max-w-7xl">
         <Sidebar

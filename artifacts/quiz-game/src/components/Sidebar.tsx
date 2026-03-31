@@ -65,7 +65,7 @@ function EditableName({
           if (e.key === "Enter") commit();
           if (e.key === "Escape") { setDraft(value); setEditing(false); }
         }}
-        className={`flex-1 bg-transparent border-b-2 ${color === "blue" ? "border-blue-400" : "border-green-400"} ${colorClass} font-bold text-lg focus:outline-none`}
+        className={`flex-1 bg-transparent border-b-2 ${color === "blue" ? "border-blue-400" : "border-green-400"} ${colorClass} font-bold text-xl focus:outline-none`}
         dir="rtl"
       />
     );
@@ -75,7 +75,7 @@ function EditableName({
     <button
       onClick={() => { setDraft(value); setEditing(true); }}
       title="اضغط لتعديل الاسم"
-      className={`flex-1 text-right font-bold text-lg ${colorClass} hover:opacity-70 transition-opacity truncate`}
+      className={`flex-1 text-right font-bold text-xl ${colorClass} hover:opacity-70 transition-opacity truncate`}
     >
       {value}
     </button>
@@ -127,7 +127,7 @@ export default function Sidebar({
     >
       {/* ── Header row with mute button ── */}
       <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-gray-400">الفرق</span>
+        <span className="text-base font-semibold text-gray-400">الفرق</span>
         <button
           onClick={onToggleMute}
           title={muted ? "تشغيل الصوت" : "كتم الصوت"}
@@ -160,7 +160,7 @@ export default function Sidebar({
         >
           <span className="w-3 h-3 rounded-full bg-blue-500 inline-block flex-shrink-0" />
           <EditableName value={blueName} onChange={onBlueNameChange} color="blue" />
-          <span className="font-bold text-blue-700 text-lg bg-blue-100 px-2 py-0.5 rounded-lg flex-shrink-0">
+          <span className="font-bold text-blue-700 text-xl bg-blue-100 px-2 py-0.5 rounded-lg flex-shrink-0">
             {toArabicNumerals(blueScore)}
           </span>
         </div>
@@ -173,7 +173,7 @@ export default function Sidebar({
         >
           <span className="w-3 h-3 rounded-full bg-green-500 inline-block flex-shrink-0" />
           <EditableName value={greenName} onChange={onGreenNameChange} color="green" />
-          <span className="font-bold text-green-700 text-lg bg-green-100 px-2 py-0.5 rounded-lg flex-shrink-0">
+          <span className="font-bold text-green-700 text-xl bg-green-100 px-2 py-0.5 rounded-lg flex-shrink-0">
             {toArabicNumerals(greenScore)}
           </span>
         </div>
@@ -183,22 +183,22 @@ export default function Sidebar({
 
       {/* ── Question area ── */}
       <div className="flex flex-col gap-3">
-        <p className="text-sm font-semibold text-gray-400">السؤال</p>
+        <p className="text-base font-semibold text-gray-400">السؤال</p>
 
         {isIdle && (
           <div className="min-h-[100px] rounded-xl bg-gray-50 border border-dashed border-gray-200 p-5 flex items-center justify-center">
-            <p className="text-gray-400 text-base text-center">اختر رقماً من اللوحة</p>
+            <p className="text-gray-400 text-lg text-center">اختر رقماً من اللوحة</p>
           </div>
         )}
 
         {phase === "question_hidden" && question && (
           <>
             <div className="min-h-[64px] rounded-xl bg-indigo-50 border border-indigo-100 p-3 flex items-center justify-center">
-              <p className="text-indigo-400 text-base text-center">السؤال #{toArabicNumerals(question.id)}</p>
+              <p className="text-indigo-400 text-lg text-center">السؤال #{toArabicNumerals(question.id)}</p>
             </div>
             <button
               onClick={onShowQuestion}
-              className="w-full py-3 rounded-xl font-bold text-xl bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
+              className="w-full py-3 rounded-xl font-bold text-2xl bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
             >
               إظهار السؤال
             </button>
@@ -208,7 +208,7 @@ export default function Sidebar({
         {questionRevealed && question && (
           <>
             <div
-              className="rounded-xl bg-gray-50 border border-gray-100 p-3 text-2xl font-bold text-gray-800 leading-relaxed text-center"
+              className="rounded-xl bg-gray-50 border border-gray-100 p-3 text-3xl font-bold text-gray-800 leading-relaxed text-center"
               dir="rtl"
             >
               {question.text}
@@ -216,13 +216,13 @@ export default function Sidebar({
 
             {answerVisible ? (
               <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-center">
-                <p className="text-sm text-emerald-500 font-semibold mb-0.5">الإجابة الصحيحة</p>
-                <p className="text-emerald-700 font-bold text-base">{question.answer}</p>
+                <p className="text-base text-emerald-500 font-semibold mb-0.5">الإجابة الصحيحة</p>
+                <p className="text-emerald-700 font-bold text-lg">{question.answer}</p>
               </div>
             ) : (
               <button
                 onClick={() => setAnswerVisible(true)}
-                className="w-full py-2 rounded-xl text-base font-bold text-emerald-600 border border-emerald-300 hover:bg-emerald-50 transition-colors"
+                className="w-full py-2 rounded-xl text-lg font-bold text-emerald-600 border border-emerald-300 hover:bg-emerald-50 transition-colors"
               >
                 إظهار الإجابة
               </button>
@@ -242,30 +242,30 @@ export default function Sidebar({
         )}
 
         {phase === "timeout" && (
-          <div className="text-center text-red-600 font-bold text-xl animate-bounce">
+          <div className="text-center text-red-600 font-bold text-2xl animate-bounce">
             انتهى الوقت!
           </div>
         )}
 
         {!isIdle && question && (
           <div className="flex flex-col gap-2">
-            <p className="text-center text-gray-500 text-sm font-semibold">اختر لون الخلية</p>
+            <p className="text-center text-gray-500 text-base font-semibold">اختر لون الخلية</p>
             <div className="flex gap-2">
               <button
                 onClick={() => onColorCell("blue")}
-                className="flex-1 py-4 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 text-base transition-colors"
+                className="flex-1 py-4 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 text-lg transition-colors"
               >
                 أزرق
               </button>
               <button
                 onClick={() => onColorCell("green")}
-                className="flex-1 py-4 rounded-xl font-bold text-white bg-green-600 hover:bg-green-700 text-base transition-colors"
+                className="flex-1 py-4 rounded-xl font-bold text-white bg-green-600 hover:bg-green-700 text-lg transition-colors"
               >
                 أخضر
               </button>
               <button
                 onClick={() => onColorCell("white")}
-                className="flex-1 py-4 rounded-xl font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-300 text-base transition-colors"
+                className="flex-1 py-4 rounded-xl font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-300 text-lg transition-colors"
               >
                 أبيض
               </button>
@@ -283,14 +283,14 @@ export default function Sidebar({
             <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
             </svg>
-            <p className="text-sm font-semibold text-gray-400">مدة المؤقت</p>
+            <p className="text-base font-semibold text-gray-400">مدة المؤقت</p>
           </div>
           <div className="flex gap-1 mb-2">
             {PRESET_DURATIONS.map((d) => (
               <button
                 key={d}
                 onClick={() => onTimerChange(d)}
-                className={`flex-1 py-3 rounded-lg text-base font-bold border transition-colors ${
+                className={`flex-1 py-3 rounded-lg text-lg font-bold border transition-colors ${
                   timerDuration === d
                     ? "bg-gray-800 text-white border-gray-800"
                     : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
@@ -300,7 +300,7 @@ export default function Sidebar({
               </button>
             ))}
           </div>
-          <p className="text-sm text-gray-400 text-center mb-1">أو أدخل وقت مخصص (5-300 ثانية)</p>
+          <p className="text-base text-gray-400 text-center mb-1">أو أدخل وقت مخصص (5-300 ثانية)</p>
           <div className="flex gap-1">
             <input
               type="number"
@@ -309,11 +309,11 @@ export default function Sidebar({
               placeholder="30"
               value={customTimer}
               onChange={(e) => setCustomTimer(e.target.value)}
-              className="flex-1 rounded-lg border border-gray-200 px-2 py-3 text-base text-center focus:outline-none focus:ring-2 focus:ring-indigo-300"
+              className="flex-1 rounded-lg border border-gray-200 px-2 py-3 text-lg text-center focus:outline-none focus:ring-2 focus:ring-indigo-300"
             />
             <button
               onClick={applyCustom}
-              className="px-3 py-3 rounded-lg bg-red-500 hover:bg-red-600 text-white text-base font-bold transition-colors"
+              className="px-3 py-3 rounded-lg bg-red-500 hover:bg-red-600 text-white text-lg font-bold transition-colors"
             >
               تطبيق
             </button>
@@ -324,7 +324,7 @@ export default function Sidebar({
       {/* ── Reset ── */}
       <button
         onClick={onReset}
-        className="w-full flex items-center justify-center gap-2 py-4 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-base transition-colors mt-auto"
+        className="w-full flex items-center justify-center gap-2 py-4 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-lg transition-colors mt-auto"
       >
         <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
           <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />

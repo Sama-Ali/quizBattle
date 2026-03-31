@@ -69,7 +69,7 @@ export default function Cell({ cell, isSelected, onClick, disabled }: CellProps)
         }}
       >
         <span
-          className="font-bold text-3xl select-none"
+          className="font-bold text-4xl select-none"
           style={{ color: colors.text }}
         >
           {toArabicNumerals(cell.id)}
