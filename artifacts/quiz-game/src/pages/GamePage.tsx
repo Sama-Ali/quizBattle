@@ -82,14 +82,14 @@ export default function GamePage() {
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-slate-100 to-slate-200 flex flex-col items-center justify-center gap-4 p-4"
+      className="min-h-screen bg-gradient-to-br from-slate-100 to-slate-200 flex flex-col items-center justify-center gap-2 p-2 px-4"
       dir="rtl"
     >
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap');`}</style>
 
       <h1 className="text-3xl font-black text-slate-800">لوّن مسارك</h1>
 
-      <div className="flex flex-row-reverse items-start gap-6 w-full max-w-6xl">
+      <div className="flex flex-row-reverse items-stretch gap-6 w-full max-w-7xl">
         {/* Sidebar */}
         <Sidebar
           currentTeam={currentTeam}

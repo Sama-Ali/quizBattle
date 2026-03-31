@@ -47,8 +47,8 @@ export default function Cell({ cell, isSelected, onClick, disabled }: CellProps)
     <div
       className={`hex-cell ${animating ? "selected-anim" : ""}`}
       style={{
-        width: "116px",
-        height: "134px",
+        width: "130px",
+        height: "150px",
         flexShrink: 0,
       }}
       onClick={() => onClick(cell.id)}
