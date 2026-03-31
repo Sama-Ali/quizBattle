@@ -48,7 +48,7 @@ export default function GameBoard({
           - Green covers left (225°→315°) and right (45°→135°)
         */
         background:
-          "conic-gradient(from 0deg at 50% 50%, #2563eb 0deg 65deg, #16a34a 65deg 115deg, #2563eb 115deg 245deg, #16a34a 245deg 295deg, #2563eb 295deg 360deg)",
+          "conic-gradient(from 0deg at 50% 50%, #2563eb 0deg 55deg, #16a34a 55deg 125deg, #2563eb 125deg 235deg, #16a34a 235deg 305deg, #2563eb 305deg 360deg)",
       }}
     >
       {/* Semi-black rectangle behind the hex grid */}
