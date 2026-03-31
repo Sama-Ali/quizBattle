@@ -51,6 +51,15 @@ export default function GameBoard({
           "conic-gradient(from 0deg at 50% 50%, #2563eb 0deg 45deg, #16a34a 45deg 135deg, #2563eb 135deg 225deg, #16a34a 225deg 315deg, #2563eb 315deg 360deg)",
       }}
     >
+      {/* Semi-black rectangle behind the hex grid */}
+      <div
+        className="absolute rounded-2xl"
+        style={{
+          inset: "18px 12px",
+          background: "rgba(0,0,0,0.45)",
+        }}
+      />
+
       {/* Hex rows */}
       <div className="flex flex-col gap-0 items-center" style={{ gap: "-8px" }}>
         {ROWS.map((row, rowIdx) => {
