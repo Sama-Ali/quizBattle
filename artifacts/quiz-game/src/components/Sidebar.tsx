@@ -55,7 +55,7 @@ export default function Sidebar({
 
   return (
     <div
-      className="flex flex-col gap-4 bg-white rounded-3xl shadow-xl p-5 w-full max-w-[260px] min-w-[240px]"
+      className="flex flex-col gap-4 bg-white rounded-3xl shadow-xl p-5 w-full max-w-[300px] min-w-[280px]"
       dir="rtl"
     >
       {/* ── Teams ── */}

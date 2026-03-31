@@ -30,7 +30,7 @@ export default function GameBoard({
     <div
       className="relative flex flex-col items-center justify-center rounded-3xl p-6 shadow-2xl overflow-hidden"
       style={{
-        height: "420px",
+        height: "550px",
         background:
           "conic-gradient(from 0deg at 50% 50%, #2563eb 0deg 60deg, #16a34a 60deg 120deg, #2563eb 120deg 240deg, #16a34a 240deg 300deg, #2563eb 300deg 360deg)",
       }}
@@ -39,7 +39,7 @@ export default function GameBoard({
       <div
         className="absolute rounded-2xl"
         style={{
-          inset: "48px 100px",
+          inset: "62px 130px",
           background: "rgba(0,0,0,0.72)",
         }}
       />
@@ -53,9 +53,9 @@ export default function GameBoard({
               key={rowIdx}
               className="flex flex-row"
               style={{
-                marginTop: rowIdx === 0 ? 0 : "-18px",
-                transform: isOffsetRow ? "translateX(42px)" : "none",
-                gap: "4px",
+                marginTop: rowIdx === 0 ? 0 : "-22px",
+                transform: isOffsetRow ? "translateX(53px)" : "none",
+                gap: "5px",
               }}
             >
               {row.map((cellId) => {
