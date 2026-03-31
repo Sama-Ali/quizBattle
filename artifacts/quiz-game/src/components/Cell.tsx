@@ -44,8 +44,8 @@ export default function Cell({ cell, isSelected, onClick, disabled }: CellProps)
     <div
       className={`hex-cell ${animating ? "selected-anim" : ""}`}
       style={{
-        width: "100px",
-        height: "116px",
+        width: "116px",
+        height: "134px",
         flexShrink: 0,
       }}
       onClick={() => !disabled && !isClaimed && onClick(cell.id)}

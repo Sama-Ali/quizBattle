@@ -87,7 +87,7 @@ export default function GamePage() {
     >
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap');`}</style>
 
-      <div className="flex flex-row-reverse items-start gap-6 w-full">
+      <div className="flex flex-row-reverse items-start gap-6 w-full max-w-6xl">
         {/* Sidebar */}
         <Sidebar
           currentTeam={currentTeam}
