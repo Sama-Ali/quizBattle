@@ -1,12 +1,10 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback } from "react";
 import type { Cell, GamePhase, TeamColor } from "../types/game";
 import { DEFAULT_QUESTIONS } from "../data/questions";
 import GameBoard from "../components/GameBoard";
-import QuestionModal from "../components/QuestionModal";
 import Sidebar from "../components/Sidebar";
 import { useSound } from "../hooks/useSound";
 
-/* Build initial cell state */
 function buildCells(): Cell[] {
   return Array.from({ length: 25 }, (_, i) => ({
     id: i + 1,
@@ -25,7 +23,6 @@ export default function GamePage() {
 
   const { playCorrect, playWrong, playTimerEnd, playSelect } = useSound();
 
-  /* Scores derived from cells */
   const blueScore = cells.filter((c) => c.owner === "blue").length;
   const greenScore = cells.filter((c) => c.owner === "green").length;
 
@@ -33,7 +30,6 @@ export default function GamePage() {
     ? DEFAULT_QUESTIONS.find((q) => q.id === selectedCellId) ?? null
     : null;
 
-  /* ── Cell selected by the active team ── */
   const handleCellClick = useCallback(
     (id: number) => {
       if (phase !== "idle") return;
@@ -44,28 +40,24 @@ export default function GamePage() {
     [phase, playSelect]
   );
 
-  /* ── Controller reveals question ── */
+  /* Timer starts here — triggered by the sidebar button */
   const handleShowQuestion = useCallback(() => {
-    setTimerKey((k) => k + 1); // reset timer
+    setTimerKey((k) => k + 1);
     setPhase("question_shown");
   }, []);
 
-  /* ── Timer ran out ── */
   const handleTimerEnd = useCallback(() => {
     playTimerEnd();
     setPhase("timeout");
   }, [playTimerEnd]);
 
-  /* ── Pass to other team (question was not answered) ── */
   const handlePassToOther = useCallback(() => {
     setPhase("coloring");
   }, []);
 
-  /* ── Color the cell ── */
   const handleColorCell = useCallback(
     (color: TeamColor) => {
       if (selectedCellId === null) return;
-
       if (color !== "white") {
         playCorrect();
         setCells((prev) =>
@@ -74,8 +66,6 @@ export default function GamePage() {
       } else {
         playWrong();
       }
-
-      // Advance turn
       setCurrentTeam((prev) => (prev === "blue" ? "green" : "blue"));
       setSelectedCellId(null);
       setPhase("idle");
@@ -83,10 +73,6 @@ export default function GamePage() {
     [selectedCellId, playCorrect, playWrong]
   );
 
-  /* ── When timeout: color for current team OR pass ── 
-     The QuestionModal handles both cases and calls handleColorCell or handlePassToOther */
-
-  /* ── Reset ── */
   const handleReset = useCallback(() => {
     setCells(buildCells());
     setCurrentTeam("blue");
@@ -95,18 +81,15 @@ export default function GamePage() {
     setTimerKey((k) => k + 1);
   }, []);
 
-  const boardDisabled = phase !== "idle";
-
   return (
     <div
       className="min-h-screen bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center p-4"
       dir="rtl"
     >
-      {/* Link Arabic font */}
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap');`}</style>
 
       <div className="flex flex-row-reverse items-center gap-6 w-full max-w-5xl">
-        {/* Sidebar (left in RTL = visual right) */}
+        {/* Sidebar */}
         <Sidebar
           currentTeam={currentTeam}
           blueScore={blueScore}
@@ -114,11 +97,17 @@ export default function GamePage() {
           timerDuration={timerDuration}
           onTimerChange={setTimerDuration}
           onReset={handleReset}
+          question={currentQuestion}
+          phase={phase}
+          timerKey={timerKey}
+          onShowQuestion={handleShowQuestion}
+          onTimerEnd={handleTimerEnd}
+          onColorCell={handleColorCell}
+          onPassToOther={handlePassToOther}
         />
 
         {/* Board */}
         <div className="flex-1">
-          {/* Header */}
           <div className="flex items-center justify-between mb-4 px-1">
             <h1 className="text-2xl font-black text-slate-800">لعبة المسابقة</h1>
             <div
@@ -134,11 +123,10 @@ export default function GamePage() {
             cells={cells}
             selectedCellId={selectedCellId}
             onCellClick={handleCellClick}
-            disabled={boardDisabled}
+            disabled={phase !== "idle"}
             currentTeam={currentTeam}
           />
 
-          {/* Legend */}
           <div className="flex items-center justify-center gap-6 mt-4 text-sm text-gray-500">
             <span className="flex items-center gap-1.5">
               <span className="w-4 h-4 rounded bg-blue-600 inline-block" />
@@ -155,21 +143,6 @@ export default function GamePage() {
           </div>
         </div>
       </div>
-
-      {/* Question Modal */}
-      {phase !== "idle" && currentQuestion && (
-        <QuestionModal
-          question={currentQuestion}
-          phase={phase}
-          currentTeam={currentTeam}
-          timerDuration={timerDuration}
-          onShowQuestion={handleShowQuestion}
-          onTimerEnd={handleTimerEnd}
-          onColorCell={handleColorCell}
-          onPassToOther={handlePassToOther}
-          timerKey={timerKey}
-        />
-      )}
     </div>
   );
 }
