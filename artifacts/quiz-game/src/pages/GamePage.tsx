@@ -40,7 +40,6 @@ export default function GamePage() {
     [phase, playSelect]
   );
 
-  /* Timer starts here — triggered by the sidebar button */
   const handleShowQuestion = useCallback(() => {
     setTimerKey((k) => k + 1);
     setPhase("question_shown");
@@ -83,34 +82,36 @@ export default function GamePage() {
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center p-4"
+      className="h-screen overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200 flex flex-col p-4 gap-3"
       dir="rtl"
     >
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap');`}</style>
 
-      <div className="flex flex-row-reverse items-start gap-6 w-full max-w-5xl">
-        {/* Sidebar */}
-        <Sidebar
-          currentTeam={currentTeam}
-          blueScore={blueScore}
-          greenScore={greenScore}
-          timerDuration={timerDuration}
-          onTimerChange={setTimerDuration}
-          onReset={handleReset}
-          question={currentQuestion}
-          phase={phase}
-          timerKey={timerKey}
-          onShowQuestion={handleShowQuestion}
-          onTimerEnd={handleTimerEnd}
-          onColorCell={handleColorCell}
-        />
+      {/* Title */}
+      <h1 className="text-2xl font-black text-slate-800 text-center shrink-0">لعبة المسابقة</h1>
 
-        {/* Board */}
-        <div className="flex-1">
-          <div className="flex items-center justify-center mb-4 px-1">
-            <h1 className="text-2xl font-black text-slate-800">لعبة المسابقة</h1>
-          </div>
+      {/* Main row — fills remaining height */}
+      <div className="flex flex-row-reverse gap-4 flex-1 min-h-0">
+        {/* Sidebar — scrollable if content overflows */}
+        <div className="shrink-0 w-[250px] overflow-y-auto">
+          <Sidebar
+            currentTeam={currentTeam}
+            blueScore={blueScore}
+            greenScore={greenScore}
+            timerDuration={timerDuration}
+            onTimerChange={setTimerDuration}
+            onReset={handleReset}
+            question={currentQuestion}
+            phase={phase}
+            timerKey={timerKey}
+            onShowQuestion={handleShowQuestion}
+            onTimerEnd={handleTimerEnd}
+            onColorCell={handleColorCell}
+          />
+        </div>
 
+        {/* Board — fills all remaining space */}
+        <div className="flex-1 min-w-0 min-h-0">
           <GameBoard
             cells={cells}
             selectedCellId={selectedCellId}
@@ -118,7 +119,6 @@ export default function GamePage() {
             disabled={phase !== "idle"}
             currentTeam={currentTeam}
           />
-
         </div>
       </div>
     </div>
