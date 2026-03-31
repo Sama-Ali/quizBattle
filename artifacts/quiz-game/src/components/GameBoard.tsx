@@ -55,7 +55,7 @@ export default function GameBoard({
       <div
         className="absolute rounded-2xl"
         style={{
-          inset: "32px 28px",
+          inset: "48px 44px",
           background: "rgba(0,0,0,0.72)",
         }}
       />
