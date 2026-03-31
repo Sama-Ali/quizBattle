@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import type { Question } from "../types/game";
 import type { TeamColor, GamePhase } from "../types/game";
 import Timer from "./Timer";
@@ -35,7 +36,16 @@ export default function QuestionModal({
   onPassToOther,
   timerKey,
 }: QuestionModalProps) {
+  const [answerVisible, setAnswerVisible] = useState(false);
+
+  /* Reset answer visibility whenever a new question opens */
+  useEffect(() => {
+    setAnswerVisible(false);
+  }, [question?.id]);
+
   if (!question) return null;
+
+  const questionRevealed = phase !== "question_hidden";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
@@ -49,23 +59,40 @@ export default function QuestionModal({
         </div>
 
         {/* Body */}
-        <div className="px-8 py-6 flex flex-col items-center gap-6">
-          {/* Question text (shown only after revealing) */}
-          {phase === "question_hidden" || phase === "question_shown" || phase === "coloring" || phase === "timeout" ? (
-            <div
-              className="w-full min-h-[80px] flex items-center justify-center text-center text-2xl font-bold text-gray-800 leading-relaxed"
-              dir="rtl"
-            >
-              {phase === "question_hidden" ? (
-                <span className="text-gray-400 text-lg">اضغط على الزر لإظهار السؤال</span>
+        <div className="px-8 py-6 flex flex-col items-center gap-5">
+          {/* Question text */}
+          <div
+            className="w-full min-h-[80px] flex items-center justify-center text-center text-xl font-bold text-gray-800 leading-relaxed"
+            dir="rtl"
+          >
+            {!questionRevealed ? (
+              <span className="text-gray-400 text-lg">اضغط على الزر لإظهار السؤال</span>
+            ) : (
+              question.text
+            )}
+          </div>
+
+          {/* Answer reveal — only after question is shown */}
+          {questionRevealed && (
+            <div className="w-full" dir="rtl">
+              {answerVisible ? (
+                <div className="w-full bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 text-center">
+                  <p className="text-xs text-emerald-500 font-semibold mb-1">الإجابة الصحيحة</p>
+                  <p className="text-emerald-700 font-bold text-lg">{question.answer}</p>
+                </div>
               ) : (
-                question.text
+                <button
+                  onClick={() => setAnswerVisible(true)}
+                  className="w-full py-2 rounded-xl text-sm font-bold text-emerald-600 border border-emerald-300 hover:bg-emerald-50 transition-colors"
+                >
+                  إظهار الإجابة
+                </button>
               )}
             </div>
-          ) : null}
+          )}
 
-          {/* Timer — only when question is shown and timer running */}
-          {(phase === "question_shown") && (
+          {/* Timer */}
+          {phase === "question_shown" && (
             <Timer
               key={timerKey}
               duration={timerDuration}

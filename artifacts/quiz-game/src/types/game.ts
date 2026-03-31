@@ -9,6 +9,7 @@ export interface Cell {
 export interface Question {
   id: number;
   text: string;
+  answer: string;
 }
 
 export type GamePhase =
