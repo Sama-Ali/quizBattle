@@ -82,10 +82,12 @@ export default function GamePage() {
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center p-4"
+      className="min-h-screen bg-gradient-to-br from-slate-100 to-slate-200 flex flex-col items-center justify-center gap-4 p-4"
       dir="rtl"
     >
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap');`}</style>
+
+      <h1 className="text-3xl font-black text-slate-800">لوّن مسارك</h1>
 
       <div className="flex flex-row-reverse items-start gap-6 w-full max-w-6xl">
         {/* Sidebar */}
@@ -106,10 +108,6 @@ export default function GamePage() {
 
         {/* Board */}
         <div className="flex-1">
-          <div className="flex items-center justify-center mb-4 px-1">
-            <h1 className="text-2xl font-black text-slate-800">لعبة المسابقة</h1>
-          </div>
-
           <GameBoard
             cells={cells}
             selectedCellId={selectedCellId}
