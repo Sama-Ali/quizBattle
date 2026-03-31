@@ -9,17 +9,6 @@ interface GameBoardProps {
   currentTeam?: "blue" | "green";
 }
 
-/*
-  Hexagonal staggered grid layout:
-  Row 1: cells 1–5   (offset up)
-  Row 2: cells 6–10  (offset down)
-  Row 3: cells 11–15 (offset up)
-  Row 4: cells 16–20 (offset down)
-  Row 5: cells 21–25 (offset up)
-
-  Achieved by alternating row vertical offsets.
-*/
-
 const ROWS = [
   [1, 2, 3, 4, 5],
   [6, 7, 8, 9, 10],
@@ -33,62 +22,65 @@ export default function GameBoard({
   selectedCellId,
   onCellClick,
   disabled,
-  currentTeam,
 }: GameBoardProps) {
   const cellMap = new Map(cells.map((c) => [c.id, c]));
 
   return (
+    /*
+      Outer board: conic gradient background.
+      Padding defines the gap between the grid and the board edge.
+      The dark overlay uses the same negative values so it always
+      exactly fills that gap — it's anchored to the grid, not the board.
+    */
     <div
-      className="relative flex flex-col items-center justify-center rounded-3xl p-6 shadow-2xl overflow-hidden"
+      className="relative flex items-center justify-center rounded-3xl shadow-2xl overflow-hidden"
       style={{
-        height: "420px",
-        /*
-          Conic gradient from center:
-          - Blue covers top (315°→45°) and bottom (135°→225°)
-          - Green covers left (225°→315°) and right (45°→135°)
-        */
+        padding: "52px 104px",
         background:
           "conic-gradient(from 0deg at 50% 50%, #2563eb 0deg 60deg, #16a34a 60deg 120deg, #2563eb 120deg 240deg, #16a34a 240deg 300deg, #2563eb 300deg 360deg)",
       }}
     >
-      {/* Semi-black rectangle behind the hex grid */}
-      <div
-        className="absolute rounded-2xl"
-        style={{
-          inset: "48px 100px",
-          background: "rgba(0,0,0,0.72)",
-        }}
-      />
+      {/* Grid wrapper — naturally sized to the grid content */}
+      <div className="relative">
+        {/* Dark overlay: extends outward by exactly the board's padding */}
+        <div
+          className="absolute rounded-2xl pointer-events-none"
+          style={{
+            inset: "-52px -104px",
+            background: "rgba(0,0,0,0.72)",
+          }}
+        />
 
-      {/* Hex rows */}
-      <div className="flex flex-col gap-0 items-center" style={{ gap: "-8px" }}>
-        {ROWS.map((row, rowIdx) => {
-          const isOffsetRow = rowIdx % 2 === 1;
-          return (
-            <div
-              key={rowIdx}
-              className="flex flex-row"
-              style={{
-                marginTop: rowIdx === 0 ? 0 : "-18px",
-                transform: isOffsetRow ? "translateX(42px)" : "none",
-                gap: "4px",
-              }}
-            >
-              {row.map((cellId) => {
-                const cell = cellMap.get(cellId)!;
-                return (
-                  <Cell
-                    key={cellId}
-                    cell={cell}
-                    isSelected={selectedCellId === cellId}
-                    onClick={onCellClick}
-                    disabled={disabled}
-                  />
-                );
-              })}
-            </div>
-          );
-        })}
+        {/* Hex rows — on top of the overlay */}
+        <div className="relative flex flex-col items-center">
+          {ROWS.map((row, rowIdx) => {
+            const isOffsetRow = rowIdx % 2 === 1;
+            return (
+              <div
+                key={rowIdx}
+                className="flex flex-row"
+                style={{
+                  marginTop: rowIdx === 0 ? 0 : "-18px",
+                  transform: isOffsetRow ? "translateX(42px)" : "none",
+                  gap: "4px",
+                }}
+              >
+                {row.map((cellId) => {
+                  const cell = cellMap.get(cellId)!;
+                  return (
+                    <Cell
+                      key={cellId}
+                      cell={cell}
+                      isSelected={selectedCellId === cellId}
+                      onClick={onCellClick}
+                      disabled={disabled}
+                    />
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
