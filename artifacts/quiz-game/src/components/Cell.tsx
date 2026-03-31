@@ -62,7 +62,7 @@ export default function Cell({ cell, isSelected, onClick, disabled }: CellProps)
             ? `0 2px 8px rgba(0,0,0,0.14)`
             : `0 2px 6px rgba(0,0,0,0.10)`,
           cursor: isClaimed || disabled ? "default" : "pointer",
-          opacity: isClaimed ? 1 : disabled ? 0.85 : 1,
+          opacity: 1,
         }}
       >
         <span
