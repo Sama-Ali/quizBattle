@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import type { Cell as CellType } from "../types/game";
 
+const toArabicNumerals = (n: number) =>
+  String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[+d]);
+
 interface CellProps {
   cell: CellType;
   isSelected: boolean;
@@ -69,7 +72,7 @@ export default function Cell({ cell, isSelected, onClick, disabled }: CellProps)
           className="font-bold text-2xl select-none"
           style={{ color: colors.text }}
         >
-          {cell.id}
+          {toArabicNumerals(cell.id)}
         </span>
       </div>
     </div>
