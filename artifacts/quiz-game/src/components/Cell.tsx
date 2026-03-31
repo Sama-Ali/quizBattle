@@ -51,7 +51,7 @@ export default function Cell({ cell, isSelected, onClick, disabled }: CellProps)
         height: "134px",
         flexShrink: 0,
       }}
-      onClick={() => !disabled && !isClaimed && onClick(cell.id)}
+      onClick={() => onClick(cell.id)}
     >
       {/* Hex shape */}
       <div
@@ -64,7 +64,7 @@ export default function Cell({ cell, isSelected, onClick, disabled }: CellProps)
             : isClaimed
             ? `0 2px 8px rgba(0,0,0,0.14)`
             : `0 2px 6px rgba(0,0,0,0.10)`,
-          cursor: isClaimed || disabled ? "default" : "pointer",
+          cursor: "pointer",
           opacity: 1,
         }}
       >

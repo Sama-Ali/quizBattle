@@ -32,12 +32,12 @@ export default function GamePage() {
 
   const handleCellClick = useCallback(
     (id: number) => {
-      if (phase !== "idle") return;
       playSelect();
       setSelectedCellId(id);
+      setTimerKey((k) => k + 1);
       setPhase("question_hidden");
     },
-    [phase, playSelect]
+    [playSelect]
   );
 
   const handleShowQuestion = useCallback(() => {
@@ -112,7 +112,7 @@ export default function GamePage() {
             cells={cells}
             selectedCellId={selectedCellId}
             onCellClick={handleCellClick}
-            disabled={phase !== "idle"}
+            disabled={false}
             currentTeam={currentTeam}
           />
         </div>
