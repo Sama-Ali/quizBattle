@@ -103,20 +103,12 @@ export default function GamePage() {
           onShowQuestion={handleShowQuestion}
           onTimerEnd={handleTimerEnd}
           onColorCell={handleColorCell}
-          onPassToOther={handlePassToOther}
         />
 
         {/* Board */}
         <div className="flex-1">
-          <div className="flex items-center justify-between mb-4 px-1">
+          <div className="flex items-center justify-center mb-4 px-1">
             <h1 className="text-2xl font-black text-slate-800">لعبة المسابقة</h1>
-            <div
-              className={`px-4 py-1.5 rounded-full font-bold text-white text-sm shadow ${
-                currentTeam === "blue" ? "bg-blue-600" : "bg-green-600"
-              }`}
-            >
-              دور {currentTeam === "blue" ? "الفريق الأزرق" : "الفريق الأخضر"}
-            </div>
           </div>
 
           <GameBoard

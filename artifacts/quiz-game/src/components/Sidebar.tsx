@@ -16,7 +16,6 @@ interface SidebarProps {
   onShowQuestion: () => void;
   onTimerEnd: () => void;
   onColorCell: (color: TeamColor) => void;
-  onPassToOther: () => void;
 }
 
 const PRESET_DURATIONS = [60, 30, 15];
@@ -34,7 +33,6 @@ export default function Sidebar({
   onShowQuestion,
   onTimerEnd,
   onColorCell,
-  onPassToOther,
 }: SidebarProps) {
   const [customTimer, setCustomTimer] = useState("");
   const [answerVisible, setAnswerVisible] = useState(false);
@@ -158,55 +156,37 @@ export default function Sidebar({
           </div>
         )}
 
-        {/* Timeout */}
+        {/* Timeout banner */}
         {phase === "timeout" && (
-          <>
-            <div className="text-center text-red-600 font-bold text-base animate-bounce">
-              انتهى الوقت!
-            </div>
-            <div className="flex gap-2">
-              <button
-                onClick={() => onColorCell(currentTeam)}
-                className={`flex-1 py-2.5 rounded-xl font-bold text-white text-sm transition-colors ${
-                  currentTeam === "blue"
-                    ? "bg-blue-600 hover:bg-blue-700"
-                    : "bg-green-600 hover:bg-green-700"
-                }`}
-              >
-                أجاب الفريق
-              </button>
-              <button
-                onClick={onPassToOther}
-                className="flex-1 py-2.5 rounded-xl font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 text-sm transition-colors"
-              >
-                تمرير
-              </button>
-            </div>
-          </>
+          <div className="text-center text-red-600 font-bold text-base animate-bounce">
+            انتهى الوقت!
+          </div>
         )}
 
-        {/* Coloring phase */}
-        {phase === "coloring" && (
+        {/* Color picker — visible whenever a question is active */}
+        {!isIdle && question && (
           <div className="flex flex-col gap-2">
-            <p className="text-center text-gray-500 text-xs font-medium">من أجاب بشكل صحيح؟</p>
-            <button
-              onClick={() => onColorCell("blue")}
-              className="w-full py-2.5 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 text-sm transition-colors"
-            >
-              الفريق الأزرق
-            </button>
-            <button
-              onClick={() => onColorCell("green")}
-              className="w-full py-2.5 rounded-xl font-bold text-white bg-green-600 hover:bg-green-700 text-sm transition-colors"
-            >
-              الفريق الأخضر
-            </button>
-            <button
-              onClick={() => onColorCell("white")}
-              className="w-full py-2.5 rounded-xl font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-300 text-sm transition-colors"
-            >
-              لا أحد
-            </button>
+            <p className="text-center text-gray-500 text-xs font-semibold">اختر لون الخلية</p>
+            <div className="flex gap-2">
+              <button
+                onClick={() => onColorCell("blue")}
+                className="flex-1 py-2.5 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 text-sm transition-colors"
+              >
+                أزرق
+              </button>
+              <button
+                onClick={() => onColorCell("green")}
+                className="flex-1 py-2.5 rounded-xl font-bold text-white bg-green-600 hover:bg-green-700 text-sm transition-colors"
+              >
+                أخضر
+              </button>
+              <button
+                onClick={() => onColorCell("white")}
+                className="flex-1 py-2.5 rounded-xl font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-300 text-sm transition-colors"
+              >
+                أبيض
+              </button>
+            </div>
           </div>
         )}
       </div>
