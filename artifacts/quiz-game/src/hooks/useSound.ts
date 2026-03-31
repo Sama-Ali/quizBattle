@@ -1,10 +1,5 @@
 import { useCallback } from "react";
 
-/* 
-  Simple sound hook using the Web Audio API.
-  No external files needed — all sounds are synthesized.
-*/
-
 function createCtx() {
   try {
     return new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -17,7 +12,6 @@ let ctx: AudioContext | null = null;
 
 function getCtx() {
   if (!ctx) ctx = createCtx();
-  // Resume if suspended (browser autoplay policy)
   if (ctx && ctx.state === "suspended") ctx.resume();
   return ctx;
 }
@@ -50,33 +44,33 @@ function playTone(
   osc.stop(audioCtx.currentTime + startDelay + duration);
 }
 
-export function useSound() {
+export function useSound(muted: boolean) {
   const playCorrect = useCallback(() => {
-    // Rising arpeggio — happy
+    if (muted) return;
     playTone(523, "sine", 0.18, 0.3, 0);
     playTone(659, "sine", 0.18, 0.3, 0.1);
     playTone(784, "sine", 0.25, 0.3, 0.2);
     playTone(1047, "sine", 0.3, 0.25, 0.32);
-  }, []);
+  }, [muted]);
 
   const playWrong = useCallback(() => {
-    // Descending buzz — error
+    if (muted) return;
     playTone(220, "sawtooth", 0.15, 0.25, 0);
     playTone(180, "sawtooth", 0.15, 0.25, 0.1);
     playTone(140, "sawtooth", 0.2, 0.2, 0.2);
-  }, []);
+  }, [muted]);
 
   const playTimerEnd = useCallback(() => {
-    // Low alarm beep x3
+    if (muted) return;
     for (let i = 0; i < 3; i++) {
       playTone(440, "square", 0.12, 0.2, i * 0.18);
     }
-  }, []);
+  }, [muted]);
 
   const playSelect = useCallback(() => {
-    // Quick click
+    if (muted) return;
     playTone(880, "sine", 0.07, 0.15, 0);
-  }, []);
+  }, [muted]);
 
   return { playCorrect, playWrong, playTimerEnd, playSelect };
 }

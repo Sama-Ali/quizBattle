@@ -13,6 +13,15 @@ function buildCells(): Cell[] {
   }));
 }
 
+function buildQuestionMap(): number[] {
+  const indices = Array.from({ length: DEFAULT_QUESTIONS.length }, (_, i) => i);
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+  return indices;
+}
+
 export default function GamePage() {
   const [cells, setCells] = useState<Cell[]>(buildCells);
   const [currentTeam, setCurrentTeam] = useState<"blue" | "green">("blue");
@@ -20,15 +29,20 @@ export default function GamePage() {
   const [selectedCellId, setSelectedCellId] = useState<number | null>(null);
   const [timerDuration, setTimerDuration] = useState(30);
   const [timerKey, setTimerKey] = useState(0);
+  const [muted, setMuted] = useState(false);
+  const [blueName, setBlueName] = useState("الفريق الأزرق");
+  const [greenName, setGreenName] = useState("الفريق الأخضر");
+  const [questionMap, setQuestionMap] = useState<number[]>(buildQuestionMap);
 
-  const { playCorrect, playWrong, playTimerEnd, playSelect } = useSound();
+  const { playCorrect, playWrong, playTimerEnd, playSelect } = useSound(muted);
 
   const blueScore = cells.filter((c) => c.owner === "blue").length;
   const greenScore = cells.filter((c) => c.owner === "green").length;
 
-  const currentQuestion = selectedCellId
-    ? DEFAULT_QUESTIONS.find((q) => q.id === selectedCellId) ?? null
-    : null;
+  const currentQuestion =
+    selectedCellId !== null
+      ? DEFAULT_QUESTIONS[questionMap[(selectedCellId - 1) % questionMap.length]] ?? null
+      : null;
 
   const handleCellClick = useCallback(
     (id: number) => {
@@ -49,10 +63,6 @@ export default function GamePage() {
     playTimerEnd();
     setPhase("timeout");
   }, [playTimerEnd]);
-
-  const handlePassToOther = useCallback(() => {
-    setPhase("coloring");
-  }, []);
 
   const handleColorCell = useCallback(
     (color: TeamColor) => {
@@ -78,6 +88,7 @@ export default function GamePage() {
     setPhase("idle");
     setSelectedCellId(null);
     setTimerKey((k) => k + 1);
+    setQuestionMap(buildQuestionMap());
   }, []);
 
   return (
@@ -90,11 +101,14 @@ export default function GamePage() {
       <h1 className="text-3xl font-black text-slate-800">لوّن مسارك</h1>
 
       <div className="flex flex-row-reverse items-stretch gap-6 w-full max-w-7xl">
-        {/* Sidebar */}
         <Sidebar
           currentTeam={currentTeam}
           blueScore={blueScore}
           greenScore={greenScore}
+          blueName={blueName}
+          greenName={greenName}
+          onBlueNameChange={setBlueName}
+          onGreenNameChange={setGreenName}
           timerDuration={timerDuration}
           onTimerChange={setTimerDuration}
           onReset={handleReset}
@@ -104,9 +118,10 @@ export default function GamePage() {
           onShowQuestion={handleShowQuestion}
           onTimerEnd={handleTimerEnd}
           onColorCell={handleColorCell}
+          muted={muted}
+          onToggleMute={() => setMuted((m) => !m)}
         />
 
-        {/* Board */}
         <div className="flex-1">
           <GameBoard
             cells={cells}

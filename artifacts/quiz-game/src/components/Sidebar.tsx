@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { Question, TeamColor, GamePhase } from "../types/game";
 import Timer from "./Timer";
 
@@ -9,6 +9,10 @@ interface SidebarProps {
   currentTeam: "blue" | "green";
   blueScore: number;
   greenScore: number;
+  blueName: string;
+  greenName: string;
+  onBlueNameChange: (name: string) => void;
+  onGreenNameChange: (name: string) => void;
   timerDuration: number;
   onTimerChange: (seconds: number) => void;
   onReset: () => void;
@@ -18,14 +22,74 @@ interface SidebarProps {
   onShowQuestion: () => void;
   onTimerEnd: () => void;
   onColorCell: (color: TeamColor) => void;
+  muted: boolean;
+  onToggleMute: () => void;
 }
 
 const PRESET_DURATIONS = [60, 30, 15];
+
+function EditableName({
+  value,
+  onChange,
+  color,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  color: "blue" | "green";
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(value);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (editing) inputRef.current?.select();
+  }, [editing]);
+
+  const commit = () => {
+    const trimmed = draft.trim();
+    onChange(trimmed || value);
+    setDraft(trimmed || value);
+    setEditing(false);
+  };
+
+  const colorClass = color === "blue" ? "text-blue-700" : "text-green-700";
+
+  if (editing) {
+    return (
+      <input
+        ref={inputRef}
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") commit();
+          if (e.key === "Escape") { setDraft(value); setEditing(false); }
+        }}
+        className={`flex-1 bg-transparent border-b-2 ${color === "blue" ? "border-blue-400" : "border-green-400"} ${colorClass} font-bold text-lg focus:outline-none`}
+        dir="rtl"
+      />
+    );
+  }
+
+  return (
+    <button
+      onClick={() => { setDraft(value); setEditing(true); }}
+      title="اضغط لتعديل الاسم"
+      className={`flex-1 text-right font-bold text-lg ${colorClass} hover:opacity-70 transition-opacity truncate`}
+    >
+      {value}
+    </button>
+  );
+}
 
 export default function Sidebar({
   currentTeam,
   blueScore,
   greenScore,
+  blueName,
+  greenName,
+  onBlueNameChange,
+  onGreenNameChange,
   timerDuration,
   onTimerChange,
   onReset,
@@ -35,6 +99,8 @@ export default function Sidebar({
   onShowQuestion,
   onTimerEnd,
   onColorCell,
+  muted,
+  onToggleMute,
 }: SidebarProps) {
   const [customTimer, setCustomTimer] = useState("");
   const [answerVisible, setAnswerVisible] = useState(false);
@@ -59,6 +125,30 @@ export default function Sidebar({
       className="flex flex-col gap-4 bg-white rounded-3xl shadow-xl p-6 w-full max-w-[340px] min-w-[320px]"
       dir="rtl"
     >
+      {/* ── Header row with mute button ── */}
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-semibold text-gray-400">الفرق</span>
+        <button
+          onClick={onToggleMute}
+          title={muted ? "تشغيل الصوت" : "كتم الصوت"}
+          className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-500"
+        >
+          {muted ? (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path d="M11 5 6 9H2v6h4l5 4V5z" />
+              <line x1="23" y1="9" x2="17" y2="15" />
+              <line x1="17" y1="9" x2="23" y2="15" />
+            </svg>
+          ) : (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+          )}
+        </button>
+      </div>
+
       {/* ── Teams ── */}
       <div className="flex flex-col gap-2">
         <div
@@ -69,8 +159,8 @@ export default function Sidebar({
           }`}
         >
           <span className="w-3 h-3 rounded-full bg-blue-500 inline-block flex-shrink-0" />
-          <span className="font-bold text-blue-700 flex-1 text-lg">الفريق الأزرق</span>
-          <span className="font-bold text-blue-700 text-lg bg-blue-100 px-2 py-0.5 rounded-lg">
+          <EditableName value={blueName} onChange={onBlueNameChange} color="blue" />
+          <span className="font-bold text-blue-700 text-lg bg-blue-100 px-2 py-0.5 rounded-lg flex-shrink-0">
             {toArabicNumerals(blueScore)}
           </span>
         </div>
@@ -82,8 +172,8 @@ export default function Sidebar({
           }`}
         >
           <span className="w-3 h-3 rounded-full bg-green-500 inline-block flex-shrink-0" />
-          <span className="font-bold text-green-700 flex-1 text-lg">الفريق الأخضر</span>
-          <span className="font-bold text-green-700 text-lg bg-green-100 px-2 py-0.5 rounded-lg">
+          <EditableName value={greenName} onChange={onGreenNameChange} color="green" />
+          <span className="font-bold text-green-700 text-lg bg-green-100 px-2 py-0.5 rounded-lg flex-shrink-0">
             {toArabicNumerals(greenScore)}
           </span>
         </div>
