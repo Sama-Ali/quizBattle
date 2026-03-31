@@ -73,7 +73,7 @@ export default function Sidebar({
           <span className="w-3 h-3 rounded-full bg-blue-500 inline-block flex-shrink-0" />
           <span className="font-bold text-blue-700 flex-1 text-sm">الفريق الأزرق</span>
           <span className="font-bold text-blue-700 text-sm bg-blue-100 px-2 py-0.5 rounded-lg">
-            {blueScore}
+            {toArabicNumerals(blueScore)}
           </span>
         </div>
         <div
@@ -86,7 +86,7 @@ export default function Sidebar({
           <span className="w-3 h-3 rounded-full bg-green-500 inline-block flex-shrink-0" />
           <span className="font-bold text-green-700 flex-1 text-sm">الفريق الأخضر</span>
           <span className="font-bold text-green-700 text-sm bg-green-100 px-2 py-0.5 rounded-lg">
-            {greenScore}
+            {toArabicNumerals(greenScore)}
           </span>
         </div>
       </div>
@@ -216,7 +216,7 @@ export default function Sidebar({
                     : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
                 }`}
               >
-                {d}
+                {toArabicNumerals(d)}
               </button>
             ))}
           </div>

@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
+const toArabicNumerals = (n: number) =>
+  String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[+d]);
+
 interface TimerProps {
   duration: number;       // total seconds
   running: boolean;
@@ -87,7 +90,7 @@ export default function Timer({ duration, running, onEnd }: TimerProps) {
             className="text-3xl font-bold tabular-nums"
             style={{ color, transition: "color 0.3s ease" }}
           >
-            {remaining}
+            {toArabicNumerals(remaining)}
           </span>
         </div>
       </div>
