@@ -41,7 +41,7 @@ export default function GameBoard({
     <div
       className="relative flex flex-col items-center justify-center rounded-3xl p-6 shadow-2xl overflow-hidden"
       style={{
-        minHeight: "400px",
+        height: "420px",
         /*
           Conic gradient from center:
           - Blue covers top (315°→45°) and bottom (135°→225°)
