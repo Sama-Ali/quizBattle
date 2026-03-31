@@ -62,7 +62,7 @@ export default function Sidebar({
       {/* ── Teams ── */}
       <div className="flex flex-col gap-2">
         <div
-          className={`flex items-center gap-2 p-3 rounded-xl border-2 transition-all ${
+          className={`flex items-center gap-2 p-5 rounded-xl border-2 transition-all ${
             currentTeam === "blue"
               ? "border-blue-500 bg-blue-50 blue-active-pulse"
               : "border-gray-200 bg-white"
@@ -75,7 +75,7 @@ export default function Sidebar({
           </span>
         </div>
         <div
-          className={`flex items-center gap-2 p-3 rounded-xl border-2 transition-all ${
+          className={`flex items-center gap-2 p-5 rounded-xl border-2 transition-all ${
             currentTeam === "green"
               ? "border-green-500 bg-green-50 green-active-pulse"
               : "border-gray-200 bg-white"
@@ -96,7 +96,7 @@ export default function Sidebar({
         <p className="text-xs font-semibold text-gray-400">السؤال</p>
 
         {isIdle && (
-          <div className="min-h-[64px] rounded-xl bg-gray-50 border border-dashed border-gray-200 p-3 flex items-center justify-center">
+          <div className="min-h-[100px] rounded-xl bg-gray-50 border border-dashed border-gray-200 p-5 flex items-center justify-center">
             <p className="text-gray-400 text-sm text-center">اختر رقماً من اللوحة</p>
           </div>
         )}
@@ -163,19 +163,19 @@ export default function Sidebar({
             <div className="flex gap-2">
               <button
                 onClick={() => onColorCell("blue")}
-                className="flex-1 py-2.5 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 text-sm transition-colors"
+                className="flex-1 py-4 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 text-sm transition-colors"
               >
                 أزرق
               </button>
               <button
                 onClick={() => onColorCell("green")}
-                className="flex-1 py-2.5 rounded-xl font-bold text-white bg-green-600 hover:bg-green-700 text-sm transition-colors"
+                className="flex-1 py-4 rounded-xl font-bold text-white bg-green-600 hover:bg-green-700 text-sm transition-colors"
               >
                 أخضر
               </button>
               <button
                 onClick={() => onColorCell("white")}
-                className="flex-1 py-2.5 rounded-xl font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-300 text-sm transition-colors"
+                className="flex-1 py-4 rounded-xl font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-300 text-sm transition-colors"
               >
                 أبيض
               </button>
@@ -200,7 +200,7 @@ export default function Sidebar({
               <button
                 key={d}
                 onClick={() => onTimerChange(d)}
-                className={`flex-1 py-1.5 rounded-lg text-sm font-bold border transition-colors ${
+                className={`flex-1 py-3 rounded-lg text-sm font-bold border transition-colors ${
                   timerDuration === d
                     ? "bg-gray-800 text-white border-gray-800"
                     : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
@@ -219,11 +219,11 @@ export default function Sidebar({
               placeholder="30"
               value={customTimer}
               onChange={(e) => setCustomTimer(e.target.value)}
-              className="flex-1 rounded-lg border border-gray-200 px-2 py-1.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-indigo-300"
+              className="flex-1 rounded-lg border border-gray-200 px-2 py-3 text-sm text-center focus:outline-none focus:ring-2 focus:ring-indigo-300"
             />
             <button
               onClick={applyCustom}
-              className="px-3 py-1.5 rounded-lg bg-red-500 hover:bg-red-600 text-white text-sm font-bold transition-colors"
+              className="px-3 py-3 rounded-lg bg-red-500 hover:bg-red-600 text-white text-sm font-bold transition-colors"
             >
               تطبيق
             </button>
@@ -234,7 +234,7 @@ export default function Sidebar({
       {/* ── Reset ── */}
       <button
         onClick={onReset}
-        className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-sm transition-colors mt-auto"
+        className="w-full flex items-center justify-center gap-2 py-4 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-sm transition-colors mt-auto"
       >
         <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
           <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
