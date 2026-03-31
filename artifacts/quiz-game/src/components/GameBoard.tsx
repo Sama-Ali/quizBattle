@@ -6,7 +6,7 @@ interface GameBoardProps {
   selectedCellId: number | null;
   onCellClick: (id: number) => void;
   disabled: boolean;
-  currentTeam: "blue" | "green";
+  currentTeam?: "blue" | "green";
 }
 
 /*
@@ -37,21 +37,20 @@ export default function GameBoard({
 }: GameBoardProps) {
   const cellMap = new Map(cells.map((c) => [c.id, c]));
 
-  // Background gradient based on current team
-  const bgGradient =
-    currentTeam === "blue"
-      ? "from-blue-900 via-blue-700 to-blue-500"
-      : "from-green-900 via-green-700 to-green-500";
-
   return (
     <div
-      className={`relative flex flex-col items-center justify-center rounded-3xl p-6 bg-gradient-to-br ${bgGradient} shadow-2xl overflow-hidden`}
-      style={{ minHeight: "400px" }}
+      className="relative flex flex-col items-center justify-center rounded-3xl p-6 shadow-2xl overflow-hidden"
+      style={{
+        minHeight: "400px",
+        /*
+          Conic gradient from center:
+          - Blue covers top (315°→45°) and bottom (135°→225°)
+          - Green covers left (225°→315°) and right (45°→135°)
+        */
+        background:
+          "conic-gradient(from 0deg at 50% 50%, #2563eb 0deg 45deg, #16a34a 45deg 135deg, #2563eb 135deg 225deg, #16a34a 225deg 315deg, #2563eb 315deg 360deg)",
+      }}
     >
-      {/* Corner triangle accents — mimic the reference image */}
-      <div className="absolute top-0 left-0 w-0 h-0 border-l-[80px] border-l-transparent border-t-[80px] border-t-blue-900/40 rounded-tl-3xl" />
-      <div className="absolute bottom-0 right-0 w-0 h-0 border-r-[80px] border-r-transparent border-b-[80px] border-b-green-900/40 rounded-br-3xl" />
-
       {/* Hex rows */}
       <div className="flex flex-col gap-0 items-center" style={{ gap: "-8px" }}>
         {ROWS.map((row, rowIdx) => {
