@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/"
-title = "Team Quiz Battle"
+title = "quiz-battle"
 version = "1.0.0"
 id = "artifacts/quiz-game"
 router = "path"
