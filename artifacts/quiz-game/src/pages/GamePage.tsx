@@ -36,10 +36,91 @@ interface SavedState {
   questionMap: number[];
 }
 
+function isTeamOwner(s: string): s is TeamColor {
+  return s === "white" || s === "blue" || s === "green";
+}
+
+function isGamePhase(s: string): s is GamePhase {
+  return (
+    s === "idle" ||
+    s === "question_hidden" ||
+    s === "question_shown" ||
+    s === "timeout" ||
+    s === "coloring"
+  );
+}
+
+/** Reject bad or partial saves — otherwise GameBoard crashes on missing cell ids. */
+function isValidSavedState(data: unknown): data is SavedState {
+  if (!data || typeof data !== "object") return false;
+  const o = data as Record<string, unknown>;
+
+  if (!Array.isArray(o.cells) || o.cells.length !== 25) return false;
+  const seenIds = new Set<number>();
+  for (const item of o.cells) {
+    if (!item || typeof item !== "object") return false;
+    const c = item as Record<string, unknown>;
+    if (
+      typeof c.id !== "number" ||
+      !Number.isInteger(c.id) ||
+      c.id < 1 ||
+      c.id > 25
+    ) {
+      return false;
+    }
+    if (seenIds.has(c.id)) return false;
+    seenIds.add(c.id);
+    if (typeof c.owner !== "string" || !isTeamOwner(c.owner)) return false;
+  }
+  if (seenIds.size !== 25) return false;
+
+  if (o.currentTeam !== "blue" && o.currentTeam !== "green") return false;
+  if (typeof o.phase !== "string" || !isGamePhase(o.phase)) return false;
+
+  if (o.selectedCellId !== null) {
+    if (
+      typeof o.selectedCellId !== "number" ||
+      !Number.isInteger(o.selectedCellId) ||
+      o.selectedCellId < 1 ||
+      o.selectedCellId > 25
+    ) {
+      return false;
+    }
+  }
+
+  if (
+    typeof o.timerDuration !== "number" ||
+    !Number.isFinite(o.timerDuration) ||
+    o.timerDuration < 1
+  ) {
+    return false;
+  }
+
+  if (typeof o.muted !== "boolean") return false;
+  if (typeof o.blueName !== "string" || typeof o.greenName !== "string")
+    return false;
+
+  const qLen = DEFAULT_QUESTIONS.length;
+  if (!Array.isArray(o.questionMap) || o.questionMap.length !== qLen)
+    return false;
+  const seenQ = new Set<number>();
+  for (const idx of o.questionMap) {
+    if (typeof idx !== "number" || !Number.isInteger(idx) || idx < 0 || idx >= qLen) {
+      return false;
+    }
+    seenQ.add(idx);
+  }
+  if (seenQ.size !== qLen) return false;
+
+  return true;
+}
+
 function loadSaved(): SavedState | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : null;
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    return isValidSavedState(parsed) ? parsed : null;
   } catch {
     return null;
   }
@@ -153,14 +234,14 @@ export default function GamePage() {
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-slate-100 to-slate-200 flex flex-col items-center justify-center gap-2 p-2 px-4"
+      className="min-h-screen bg-gradient-to-br from-slate-100 to-slate-200 flex flex-col items-center justify-center gap-2 p-2 px-1"
       dir="rtl"
     >
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap');`}</style>
 
       <h1 className="text-5xl font-black text-slate-800">لوّن مسارك</h1>
 
-      <div className="flex flex-row-reverse items-stretch gap-6 w-full max-w-7xl">
+      <div className="flex flex-row-reverse items-stretch gap-6 w-full max-w-[95vw]">
         <Sidebar
           currentTeam={currentTeam}
           blueScore={blueScore}

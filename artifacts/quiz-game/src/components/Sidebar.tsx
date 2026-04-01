@@ -63,7 +63,10 @@ function EditableName({
         onBlur={commit}
         onKeyDown={(e) => {
           if (e.key === "Enter") commit();
-          if (e.key === "Escape") { setDraft(value); setEditing(false); }
+          if (e.key === "Escape") {
+            setDraft(value);
+            setEditing(false);
+          }
         }}
         className={`flex-1 bg-transparent border-b-2 ${color === "blue" ? "border-blue-400" : "border-green-400"} ${colorClass} font-bold text-xl focus:outline-none`}
         dir="rtl"
@@ -73,7 +76,10 @@ function EditableName({
 
   return (
     <button
-      onClick={() => { setDraft(value); setEditing(true); }}
+      onClick={() => {
+        setDraft(value);
+        setEditing(true);
+      }}
       title="اضغط لتعديل الاسم"
       className={`flex-1 text-right font-bold text-xl ${colorClass} hover:opacity-70 transition-opacity truncate`}
     >
@@ -117,7 +123,8 @@ export default function Sidebar({
     }
   };
 
-  const questionRevealed = phase === "question_shown" || phase === "timeout" || phase === "coloring";
+  const questionRevealed =
+    phase === "question_shown" || phase === "timeout" || phase === "coloring";
   const isIdle = phase === "idle";
 
   return (
@@ -134,13 +141,25 @@ export default function Sidebar({
           className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors text-gray-500"
         >
           {muted ? (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
               <path d="M11 5 6 9H2v6h4l5 4V5z" />
               <line x1="23" y1="9" x2="17" y2="15" />
               <line x1="17" y1="9" x2="23" y2="15" />
             </svg>
           ) : (
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
               <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
               <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
@@ -159,7 +178,11 @@ export default function Sidebar({
           }`}
         >
           <span className="w-3 h-3 rounded-full bg-blue-500 inline-block flex-shrink-0" />
-          <EditableName value={blueName} onChange={onBlueNameChange} color="blue" />
+          <EditableName
+            value={blueName}
+            onChange={onBlueNameChange}
+            color="blue"
+          />
           <span className="font-bold text-blue-700 text-xl bg-blue-100 px-2 py-0.5 rounded-lg flex-shrink-0">
             {toArabicNumerals(blueScore)}
           </span>
@@ -172,7 +195,11 @@ export default function Sidebar({
           }`}
         >
           <span className="w-3 h-3 rounded-full bg-green-500 inline-block flex-shrink-0" />
-          <EditableName value={greenName} onChange={onGreenNameChange} color="green" />
+          <EditableName
+            value={greenName}
+            onChange={onGreenNameChange}
+            color="green"
+          />
           <span className="font-bold text-green-700 text-xl bg-green-100 px-2 py-0.5 rounded-lg flex-shrink-0">
             {toArabicNumerals(greenScore)}
           </span>
@@ -187,14 +214,18 @@ export default function Sidebar({
 
         {isIdle && (
           <div className="min-h-[100px] rounded-xl bg-gray-50 border border-dashed border-gray-200 p-5 flex items-center justify-center">
-            <p className="text-gray-400 text-lg text-center">اختر رقماً من اللوحة</p>
+            <p className="text-gray-400 text-lg text-center">
+              اختر رقماً من اللوحة
+            </p>
           </div>
         )}
 
         {phase === "question_hidden" && question && (
           <>
             <div className="min-h-[64px] rounded-xl bg-indigo-50 border border-indigo-100 p-3 flex items-center justify-center">
-              <p className="text-indigo-400 text-lg text-center">السؤال #{toArabicNumerals(question.id)}</p>
+              <p className="text-indigo-400 text-lg text-center">
+                السؤال #{toArabicNumerals(question.id)}
+              </p>
             </div>
             <button
               onClick={onShowQuestion}
@@ -216,8 +247,12 @@ export default function Sidebar({
 
             {answerVisible ? (
               <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-center">
-                <p className="text-base text-emerald-500 font-semibold mb-0.5">الإجابة الصحيحة</p>
-                <p className="text-emerald-700 font-bold text-lg">{question.answer}</p>
+                <p className="text-base text-emerald-500 font-semibold mb-0.5">
+                  الإجابة الصحيحة
+                </p>
+                <p className="text-emerald-700 font-bold text-lg">
+                  {question.answer}
+                </p>
               </div>
             ) : (
               <button
@@ -249,7 +284,9 @@ export default function Sidebar({
 
         {!isIdle && question && (
           <div className="flex flex-col gap-2">
-            <p className="text-center text-gray-500 text-base font-semibold">اختر لون الخلية</p>
+            <p className="text-center text-gray-500 text-base font-semibold">
+              اختر لون الخلية
+            </p>
             <div className="flex gap-2">
               <button
                 onClick={() => onColorCell("blue")}
@@ -280,8 +317,15 @@ export default function Sidebar({
       {isIdle && (
         <div>
           <div className="flex items-center gap-1 mb-2">
-            <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
+            <svg
+              className="w-4 h-4 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
             </svg>
             <p className="text-base font-semibold text-gray-400">مدة المؤقت</p>
           </div>
@@ -300,7 +344,9 @@ export default function Sidebar({
               </button>
             ))}
           </div>
-          <p className="text-base text-gray-400 text-center mb-1">أو أدخل وقت مخصص (5-300 ثانية)</p>
+          <p className="text-base text-gray-400 text-center mb-1">
+            أو أدخل وقت مخصص (5-300 ثانية)
+          </p>
           <div className="flex gap-1">
             <input
               type="number"
@@ -326,7 +372,13 @@ export default function Sidebar({
         onClick={onReset}
         className="w-full flex items-center justify-center gap-2 py-4 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-lg transition-colors mt-auto"
       >
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+        <svg
+          className="w-4 h-4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          viewBox="0 0 24 24"
+        >
           <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
           <path d="M3 3v5h5" />
         </svg>
