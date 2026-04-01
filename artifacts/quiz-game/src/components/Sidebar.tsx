@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import type { Question, TeamColor, GamePhase } from "../types/game";
 import Timer from "./Timer";
+import QuestionAdminModal from "./QuestionAdminModal";
 
 const toArabicNumerals = (n: number) =>
   String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[+d]);
@@ -24,6 +25,15 @@ interface SidebarProps {
   onColorCell: (color: TeamColor) => void;
   muted: boolean;
   onToggleMute: () => void;
+  questions: Question[];
+  onAddQuestion: (q: Omit<Question, "id">) => void;
+  onUpdateQuestion: (q: Question) => void;
+  onDeleteQuestion: (id: number) => void;
+  checkAdminPassword: (value: string) => boolean;
+  playCategories: string[];
+  activeCategoryFilter: string[];
+  onTogglePlayCategory: (cat: string) => void;
+  onClearPlayCategoryFilter: () => void;
 }
 
 const PRESET_DURATIONS = [60, 30, 15];
@@ -107,9 +117,19 @@ export default function Sidebar({
   onColorCell,
   muted,
   onToggleMute,
+  questions,
+  onAddQuestion,
+  onUpdateQuestion,
+  onDeleteQuestion,
+  checkAdminPassword,
+  playCategories,
+  activeCategoryFilter,
+  onTogglePlayCategory,
+  onClearPlayCategoryFilter,
 }: SidebarProps) {
   const [customTimer, setCustomTimer] = useState("");
   const [answerVisible, setAnswerVisible] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
 
   useEffect(() => {
     setAnswerVisible(false);
@@ -129,7 +149,7 @@ export default function Sidebar({
 
   return (
     <div
-      className="flex flex-col gap-4 bg-white rounded-3xl shadow-xl p-6 w-full max-w-[340px] min-w-[320px]"
+      className="flex flex-col gap-4 bg-white rounded-3xl shadow-xl p-6 w-full max-w-[420px] min-w-[380px]"
       dir="rtl"
     >
       {/* ── Header row with mute button ── */}
@@ -205,6 +225,53 @@ export default function Sidebar({
           </span>
         </div>
       </div>
+
+      <div className="border-t border-gray-100" />
+
+      {playCategories.length > 0 && (
+        <div
+          className={`flex flex-col gap-2 ${!isIdle ? "opacity-60 pointer-events-none" : ""}`}
+        >
+          <p className="text-base font-semibold text-gray-400">تصنيف الأسئلة</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={onClearPlayCategoryFilter}
+              className={`px-2.5 py-1 rounded-full border text-sm font-semibold transition-colors ${
+                activeCategoryFilter.length === 0
+                  ? "border-indigo-600 bg-indigo-50 text-indigo-800"
+                  : "border-gray-300 text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              الكل
+            </button>
+            {playCategories.map((cat) => {
+              const selected =
+                activeCategoryFilter.length > 0 &&
+                activeCategoryFilter.includes(cat);
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => onTogglePlayCategory(cat)}
+                  className={`px-2.5 py-1 rounded-full border text-sm font-semibold transition-colors ${
+                    selected
+                      ? "border-indigo-600 bg-indigo-50 text-indigo-800"
+                      : "border-gray-300 text-gray-600 hover:bg-gray-50"
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+          {!isIdle && (
+            <p className="text-xs text-gray-400">
+              يُعدّل التصنيف في وضع الانتظار فقط
+            </p>
+          )}
+        </div>
+      )}
 
       <div className="border-t border-gray-100" />
 
@@ -384,6 +451,23 @@ export default function Sidebar({
         </svg>
         إعادة تعيين
       </button>
+
+      <button
+        onClick={() => setAdminOpen(true)}
+        className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-bold text-base transition-colors"
+      >
+        إدارة الأسئلة (مشرف)
+      </button>
+
+      <QuestionAdminModal
+        open={adminOpen}
+        onClose={() => setAdminOpen(false)}
+        questions={questions}
+        onAddQuestion={onAddQuestion}
+        onUpdateQuestion={onUpdateQuestion}
+        onDeleteQuestion={onDeleteQuestion}
+        checkPassword={checkAdminPassword}
+      />
     </div>
   );
 }

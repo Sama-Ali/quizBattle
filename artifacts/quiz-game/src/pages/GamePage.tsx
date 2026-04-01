@@ -1,11 +1,36 @@
-import { useState, useCallback, useEffect } from "react";
-import type { Cell, GamePhase, TeamColor } from "../types/game";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
+import type { Cell, GamePhase, TeamColor, Question } from "../types/game";
 import { DEFAULT_QUESTIONS } from "../data/questions";
 import GameBoard from "../components/GameBoard";
 import Sidebar from "../components/Sidebar";
 import { useSound } from "../hooks/useSound";
 
 const STORAGE_KEY = "lwwn-msarak-v1";
+const QUESTIONS_STORAGE_KEY = "lwwn-msarak-questions-v1";
+const CATEGORY_FILTER_KEY = "lwwn-msarak-category-filter-v1";
+const ADMIN_PASSWORD_KEY = "lwwn-msarak-admin-password-v1";
+const DEFAULT_ADMIN_PASSWORD = "1234";
+
+function loadCategoryFilterSlot(): string[] {
+  try {
+    const raw = localStorage.getItem(CATEGORY_FILTER_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((x): x is string => typeof x === "string");
+  } catch {
+    return [];
+  }
+}
+
+function computeActiveQuestions(all: Question[], filter: string[]): Question[] {
+  const trimmedFilter = filter.map((c) => c.trim()).filter(Boolean);
+  const pool =
+    trimmedFilter.length === 0
+      ? all
+      : all.filter((q) => trimmedFilter.includes(q.category.trim()));
+  return pool.length > 0 ? pool : all;
+}
 
 function buildCells(): Cell[] {
   return Array.from({ length: 25 }, (_, i) => ({
@@ -15,8 +40,8 @@ function buildCells(): Cell[] {
   }));
 }
 
-function buildQuestionMap(): number[] {
-  const indices = Array.from({ length: DEFAULT_QUESTIONS.length }, (_, i) => i);
+function buildQuestionMap(questionCount: number): number[] {
+  const indices = Array.from({ length: questionCount }, (_, i) => i);
   for (let i = indices.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [indices[i], indices[j]] = [indices[j], indices[i]];
@@ -34,6 +59,32 @@ interface SavedState {
   blueName: string;
   greenName: string;
   questionMap: number[];
+  activeCategoryFilter?: string[];
+}
+
+function loadInitialCategoryFilter(saved: SavedState | null): string[] {
+  if (saved?.activeCategoryFilter && Array.isArray(saved.activeCategoryFilter)) {
+    return saved.activeCategoryFilter.filter(
+      (x): x is string => typeof x === "string"
+    );
+  }
+  return loadCategoryFilterSlot();
+}
+
+function isValidQuestion(data: unknown): data is Question {
+  if (!data || typeof data !== "object") return false;
+  const q = data as Record<string, unknown>;
+  return (
+    typeof q.id === "number" &&
+    Number.isInteger(q.id) &&
+    q.id > 0 &&
+    typeof q.text === "string" &&
+    q.text.trim().length > 0 &&
+    typeof q.answer === "string" &&
+    q.answer.trim().length > 0 &&
+    typeof q.category === "string" &&
+    q.category.trim().length > 0
+  );
 }
 
 function isTeamOwner(s: string): s is TeamColor {
@@ -100,17 +151,21 @@ function isValidSavedState(data: unknown): data is SavedState {
   if (typeof o.blueName !== "string" || typeof o.greenName !== "string")
     return false;
 
-  const qLen = DEFAULT_QUESTIONS.length;
-  if (!Array.isArray(o.questionMap) || o.questionMap.length !== qLen)
-    return false;
+  if (!Array.isArray(o.questionMap) || o.questionMap.length === 0) return false;
   const seenQ = new Set<number>();
   for (const idx of o.questionMap) {
-    if (typeof idx !== "number" || !Number.isInteger(idx) || idx < 0 || idx >= qLen) {
+    if (typeof idx !== "number" || !Number.isInteger(idx) || idx < 0) {
       return false;
     }
     seenQ.add(idx);
   }
-  if (seenQ.size !== qLen) return false;
+  if (seenQ.size !== o.questionMap.length) return false;
+
+  if (o.activeCategoryFilter !== undefined) {
+    if (!Array.isArray(o.activeCategoryFilter)) return false;
+    if (!o.activeCategoryFilter.every((x) => typeof x === "string"))
+      return false;
+  }
 
   return true;
 }
@@ -126,12 +181,29 @@ function loadSaved(): SavedState | null {
   }
 }
 
+function loadQuestions(): Question[] {
+  try {
+    const raw = localStorage.getItem(QUESTIONS_STORAGE_KEY);
+    if (!raw) return DEFAULT_QUESTIONS;
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return DEFAULT_QUESTIONS;
+    const valid = parsed.filter(isValidQuestion);
+    return valid.length > 0 ? valid : DEFAULT_QUESTIONS;
+  } catch {
+    return DEFAULT_QUESTIONS;
+  }
+}
+
 function hydrateCells(saved: { id: number; owner: string }[]): Cell[] {
   return saved.map((c) => ({ id: c.id, owner: c.owner as TeamColor, isAnimating: false }));
 }
 
 export default function GamePage() {
   const saved = loadSaved();
+  const [questions, setQuestions] = useState<Question[]>(loadQuestions);
+  const [activeCategoryFilter, setActiveCategoryFilter] = useState<string[]>(
+    () => loadInitialCategoryFilter(saved)
+  );
 
   const [cells, setCells] = useState<Cell[]>(() =>
     saved?.cells ? hydrateCells(saved.cells) : buildCells()
@@ -153,9 +225,26 @@ export default function GamePage() {
   const [muted, setMuted] = useState(saved?.muted ?? false);
   const [blueName, setBlueName] = useState(saved?.blueName ?? "الفريق الأزرق");
   const [greenName, setGreenName] = useState(saved?.greenName ?? "الفريق الأخضر");
-  const [questionMap, setQuestionMap] = useState<number[]>(
-    saved?.questionMap ?? buildQuestionMap()
+  const activeQuestions = useMemo(
+    () => computeActiveQuestions(questions, activeCategoryFilter),
+    [questions, activeCategoryFilter]
   );
+
+  const [questionMap, setQuestionMap] = useState<number[]>(() => {
+    const initialFilter = loadInitialCategoryFilter(saved);
+    const qs = loadQuestions();
+    const active = computeActiveQuestions(qs, initialFilter);
+    if (
+      saved?.questionMap &&
+      saved.questionMap.length === active.length &&
+      saved.questionMap.every((idx) => idx >= 0 && idx < active.length)
+    ) {
+      return saved.questionMap;
+    }
+    return buildQuestionMap(active.length);
+  });
+
+  const playCategorySigRef = useRef<string | null>(null);
 
   const { playCorrect, playWrong, playTimerEnd, playSelect } = useSound(muted);
 
@@ -171,19 +260,102 @@ export default function GamePage() {
       blueName,
       greenName,
       questionMap,
+      activeCategoryFilter,
     };
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {}
-  }, [cells, currentTeam, phase, selectedCellId, timerDuration, muted, blueName, greenName, questionMap]);
+  }, [
+    cells,
+    currentTeam,
+    phase,
+    selectedCellId,
+    timerDuration,
+    muted,
+    blueName,
+    greenName,
+    questionMap,
+    activeCategoryFilter,
+  ]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        CATEGORY_FILTER_KEY,
+        JSON.stringify(activeCategoryFilter)
+      );
+    } catch {}
+  }, [activeCategoryFilter]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(QUESTIONS_STORAGE_KEY, JSON.stringify(questions));
+    } catch {}
+  }, [questions]);
 
   const blueScore = cells.filter((c) => c.owner === "blue").length;
   const greenScore = cells.filter((c) => c.owner === "green").length;
 
+  useEffect(() => {
+    const validCats = new Set(
+      questions.map((q) => q.category.trim()).filter(Boolean)
+    );
+    setActiveCategoryFilter((prev) => {
+      const next = prev.filter((c) => validCats.has(c.trim()));
+      if (
+        next.length === prev.length &&
+        next.every((c, i) => c === prev[i])
+      ) {
+        return prev;
+      }
+      return next;
+    });
+  }, [questions]);
+
+  const playCategories = useMemo(() => {
+    const s = new Set(
+      questions.map((q) => q.category.trim()).filter(Boolean)
+    );
+    return Array.from(s).sort((a, b) => a.localeCompare(b, "ar"));
+  }, [questions]);
+
+  useEffect(() => {
+    const activeIds = activeQuestions
+      .map((q) => q.id)
+      .slice()
+      .sort((a, b) => a - b)
+      .join(",");
+    const sig = `${activeCategoryFilter.join("\u0001")}|${activeIds}`;
+    if (playCategorySigRef.current === null) {
+      playCategorySigRef.current = sig;
+      return;
+    }
+    if (playCategorySigRef.current === sig) return;
+    playCategorySigRef.current = sig;
+    setQuestionMap(buildQuestionMap(activeQuestions.length));
+    setSelectedCellId(null);
+    setPhase("idle");
+    setTimerKey((k) => k + 1);
+  }, [activeCategoryFilter, activeQuestions]);
+
   const currentQuestion =
     selectedCellId !== null
-      ? DEFAULT_QUESTIONS[questionMap[(selectedCellId - 1) % questionMap.length]] ?? null
+      ? activeQuestions[
+          questionMap[(selectedCellId - 1) % questionMap.length]
+        ] ?? null
       : null;
+
+  const handleTogglePlayCategory = useCallback((cat: string) => {
+    setActiveCategoryFilter((prev) => {
+      if (prev.length === 0) return [cat];
+      if (prev.includes(cat)) return prev.filter((c) => c !== cat);
+      return [...prev, cat];
+    });
+  }, []);
+
+  const handleClearPlayCategoryFilter = useCallback(() => {
+    setActiveCategoryFilter([]);
+  }, []);
 
   const handleCellClick = useCallback(
     (id: number) => {
@@ -229,7 +401,30 @@ export default function GamePage() {
     setPhase("idle");
     setSelectedCellId(null);
     setTimerKey((k) => k + 1);
-    setQuestionMap(buildQuestionMap());
+    setQuestionMap(buildQuestionMap(activeQuestions.length));
+  }, [activeQuestions.length]);
+
+  const handleAddQuestion = useCallback((next: Omit<Question, "id">) => {
+    setQuestions((prev) => {
+      const maxId = prev.reduce((max, q) => Math.max(max, q.id), 0);
+      return [...prev, { id: maxId + 1, ...next }];
+    });
+  }, []);
+
+  const handleUpdateQuestion = useCallback((updated: Question) => {
+    setQuestions((prev) => prev.map((q) => (q.id === updated.id ? updated : q)));
+  }, []);
+
+  const handleDeleteQuestion = useCallback((id: number) => {
+    setQuestions((prev) => {
+      if (prev.length <= 1) return prev;
+      return prev.filter((q) => q.id !== id);
+    });
+  }, []);
+
+  const checkAdminPassword = useCallback((value: string) => {
+    const savedPassword = localStorage.getItem(ADMIN_PASSWORD_KEY) ?? DEFAULT_ADMIN_PASSWORD;
+    return value === savedPassword;
   }, []);
 
   return (
@@ -261,6 +456,15 @@ export default function GamePage() {
           onColorCell={handleColorCell}
           muted={muted}
           onToggleMute={() => setMuted((m) => !m)}
+          questions={questions}
+          onAddQuestion={handleAddQuestion}
+          onUpdateQuestion={handleUpdateQuestion}
+          onDeleteQuestion={handleDeleteQuestion}
+          checkAdminPassword={checkAdminPassword}
+          playCategories={playCategories}
+          activeCategoryFilter={activeCategoryFilter}
+          onTogglePlayCategory={handleTogglePlayCategory}
+          onClearPlayCategoryFilter={handleClearPlayCategoryFilter}
         />
 
         <div className="flex-1">
